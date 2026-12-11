@@ -38,17 +38,17 @@
     </ciManagement>
     <properties>
         <!-- Copyright -->
-        <copyright>2021-2025</copyright>
+        <copyright>2021-2026</copyright>
         <!-- Maven minimum version -->
         <maven.min-version>3.6.3</maven.min-version>
-        <!-- Maven date configuration -->
+        <!-- Maven date configuration. Maven's build timestamp is always UTC, so the
+             Build-Time manifest entry is UTC despite the zone-less format. -->
         <maven.build.timestamp.format>yyyy-MM-dd HH:mm:ss</maven.build.timestamp.format>
         <!-- Default JDK version -->
         <java.version>17</java.version>
         <java.release.version>17</java.release.version>
         <java.test.version>17</java.test.version>
         <java.test.release.version>17</java.test.release.version>
-        <toolchain.jdk.version>[17,)</toolchain.jdk.version>
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
         <maven.compiler.testSource>${java.test.version}</maven.compiler.testSource>
@@ -90,7 +90,7 @@
         <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
         <maven-release-plugin.version>3.1.1</maven-release-plugin.version>
         <central-publishing-maven-plugin.version>0.9.0</central-publishing-maven-plugin.version>
-        <maven-dependency-plugin.version>3.1.1</maven-dependency-plugin.version>
+        <maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
         <maven-install-plugin.version>3.1.4</maven-install-plugin.version>
         <maven-clean-plugin.version>3.5.0</maven-clean-plugin.version>
         <!-- checks -->
@@ -104,7 +104,6 @@
         <bug-pattern.version>1.5.0</bug-pattern.version>
         <spotbugs-maven-plugin.version>4.9.6.0</spotbugs-maven-plugin.version>
         <spotbugs.version>4.9.6</spotbugs.version>
-        <properties-maven-plugin.version>1.0.0</properties-maven-plugin.version>
         <maven-pmd-plugin.version>3.21.2</maven-pmd-plugin.version>
         <p3c-pmd.version>2.2.1.0x</p3c-pmd.version>
         <build-helper-maven-plugin.version>3.6.1</build-helper-maven-plugin.version>
@@ -137,7 +136,6 @@
         <formatter.plugin>2.29.0</formatter.plugin>
         <impsort.plugin>1.12.0</impsort.plugin>
         <sortpom.plugin>4.0.0</sortpom.plugin>
-        <tidy.plugin>1.4.0</tidy.plugin>
         <whitespace.plugin>1.5.0</whitespace.plugin>
         <xml-format.plugin>4.1.0</xml-format.plugin>
         <rewrite.plugin>6.21.1</rewrite.plugin>
@@ -155,7 +153,6 @@
         <wagon-ssh.version>3.5.3</wagon-ssh.version>
         <yuicompressor.plugin>1.5.1</yuicompressor.plugin>
         <yuicompressor.version>2.4.8</yuicompressor.version>
-        <utility.version>1.0.0-SNAPSHOT</utility.version>
         <lombok.version>1.18.42</lombok.version>
         <!-- git -->
         <git-build-hook-plugin.version>3.6.0</git-build-hook-plugin.version>
@@ -199,11 +196,6 @@
         <pluginManagement>
             <plugins>
                 <plugin>
-                    <groupId>cn.yusiwen.maven.plugins</groupId>
-                    <artifactId>utility-maven-plugin</artifactId>
-                    <version>${utility.version}</version>
-                </plugin>
-                <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-checkstyle-plugin</artifactId>
                     <version>${maven-checkstyle-plugin.version}</version>
@@ -243,11 +235,11 @@
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-pmd-plugin</artifactId>
+                    <!-- Do not upgrade: 3.22+ bundles PMD 7, while the p3c rulesets
+                         below are built against PMD 6.55.0 (bundled by 3.21.2). -->
                     <version>${maven-pmd-plugin.version}</version>
                     <configuration>
                         <linkXRef>false</linkXRef>
-                        <aggregate>true</aggregate>
-                        <inputEncoding>${project.build.sourceEncoding}</inputEncoding>
                         <targetJdk>${java.version}</targetJdk>
                         <printFailingErrors>true</printFailingErrors>
                         <failurePriority>2</failurePriority>
@@ -342,6 +334,11 @@
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-install-plugin</artifactId>
                     <version>${maven-install-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-dependency-plugin</artifactId>
+                    <version>${maven-dependency-plugin.version}</version>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
@@ -496,7 +493,7 @@
                     <configuration>
                         <excludes>
                             <exclude>**/po/**</exclude>
-                            <exclude>*/dto/**</exclude>
+                            <exclude>**/dto/**</exclude>
                             <exclude>**/vo/**</exclude>
                             <exclude>**/feign/**</exclude>
                             <exclude>**/enums/**</exclude>
@@ -617,11 +614,6 @@
                     </configuration>
                 </plugin>
                 <!--  Formatter -->
-                <plugin>
-                    <groupId>org.codehaus.mojo</groupId>
-                    <artifactId>tidy-maven-plugin</artifactId>
-                    <version>${tidy.plugin}</version>
-                </plugin>
                 <plugin>
                     <groupId>net.revelc.code.formatter</groupId>
                     <artifactId>formatter-maven-plugin</artifactId>
@@ -895,25 +887,6 @@
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-site-plugin</artifactId>
                     <version>${site.plugin}</version>
-                    <configuration>
-                        <archive>
-                            <manifest>
-                                <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
-                                <addDefaultSpecificationEntries>true</addDefaultSpecificationEntries>
-                            </manifest>
-                            <manifestEntries>
-                                <Build-Time>${maven.build.timestamp}</Build-Time>
-                                <Copyright>${copyright}</Copyright>
-                                <!--suppress UnresolvedMavenProperty -->
-                                <Git-Revision>${git.commit.id}</Git-Revision>
-                                <Os-Name>${os.name}</Os-Name>
-                                <Os-Arch>${os.arch}</Os-Arch>
-                                <Os-Version>${os.version}</Os-Version>
-                                <X-Compile-Source-JDK>${maven.compiler.source}</X-Compile-Source-JDK>
-                                <X-Compile-Target-JDK>${maven.compiler.target}</X-Compile-Target-JDK>
-                            </manifestEntries>
-                        </archive>
-                    </configuration>
                     <dependencies>
                         <dependency>
                             <groupId>org.apache.maven.doxia</groupId>
@@ -1483,25 +1456,6 @@
                                     <goal>format</goal>
                                 </goals>
                                 <phase>compile</phase>
-                            </execution>
-                        </executions>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-        <profile>
-            <id>sort</id>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>org.codehaus.mojo</groupId>
-                        <artifactId>tidy-maven-plugin</artifactId>
-                        <executions>
-                            <execution>
-                                <goals>
-                                    <goal>pom</goal>
-                                </goals>
-                                <phase>verify</phase>
                             </execution>
                         </executions>
                     </plugin>
