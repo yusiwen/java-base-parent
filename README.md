@@ -4,8 +4,9 @@
 [![Maintenance](https://img.shields.io/badge/Maintained%3F-yes-green.svg)](https://GitHub.com/yusiwen/java-base-parent/graphs/commit-activity)
 [![GitHub tag](https://img.shields.io/github/v/tag/yusiwen/java-base-parent.svg)](https://GitHub.com/yusiwen/java-base-parent/tags/)
 [![Maven Central](https://img.shields.io/maven-central/v/cn.yusiwen/java-base-parent)](https://central.sonatype.com/artifact/cn.yusiwen/java-base-parent)
+[![CI](https://github.com/yusiwen/java-base-parent/actions/workflows/ci.yml/badge.svg)](https://github.com/yusiwen/java-base-parent/actions/workflows/ci.yml)
 
-Parent POM for my Java porjects.
+Parent POM (Project Object Model) for my Java projects.
 
 ## Usage
 
@@ -18,6 +19,16 @@ Parent POM for my Java porjects.
 </parent>
 
 ```
+
+## Build behaviour
+
+These settings are inherited by every project, so they are listed explicitly.
+
+- **Test failures fail the build.** Surefire runs its default includes (`Test*`, `*Test`, `*Tests`, `*TestCase`) with no narrowing. To ignore failures in an emergency, pass `-Dmaven.test.failure.ignore=true` on the command line.
+- **Coverage is collected, not enforced.** JaCoCo writes `target/coverage-reports/jacoco-unit.exec` and the report, but no `check` goal is bound. Thresholds are project-specific and belong in the project POM or in SonarQube's quality gate.
+- **Artifacts carry their commit.** The jar and war manifests record `Git-Revision`, populated at `initialize` by `git-commit-id-maven-plugin`; no `git.properties` file is written. A repository with no commits yet builds with an empty value.
+- **Git hooks are installed.** When `.git` exists, the `git-hook` profile installs a conventional-commit `commit-msg` hook and a `post-commit` hook that formats code when a `.format` file is present. Use `-P'!git-hook'` to skip this.
+- **PMD is pinned to 3.21.2.** Newer releases bundle PMD 7, while the Alibaba p3c rulesets are built against PMD 6.55.0, so the plugin must not be upgraded.
 
 ## Plugins
 
@@ -34,13 +45,13 @@ Code Analysis:
 - [Apache Maven PMD Plugin](https://maven.apache.org/plugins/maven-pmd-plugin/)
 - [Alibaba Java Coding Guidelines](https://github.com/alibaba/p3c)
 - [SonarQube Scanner for Maven](https://github.com/SonarSource/sonar-scanner-maven)
-- [OWASP Dependency Check Plugin](https://jeremylong.github.io/DependencyCheck/dependency-check-maven/)
-  
+- [OWASP Dependency Check Plugin](https://jeremylong.github.io/DependencyCheck/dependency-check-maven/): report only, not bound to the build
+
 Code Formatter:
 
-- [Formatter Maven Plugin](https://code.revelc.net/formatter-maven-plugin/): Default indent is 4 spaces, configred by [this file](https://github.com/yusiwen/maven-build-helper/blob/master/src/main/resources/formatter-4spaces.xml) (injected by [cn.yusiwen:maven-build-helper](https://github.com/yusiwen/maven-build-helper))
+- [Formatter Maven Plugin](https://code.revelc.net/formatter-maven-plugin/): Default indent is 4 spaces, configured by [p3c-formatter-4spaces.xml](https://github.com/yusiwen/maven-build-helper/blob/master/src/main/resources/p3c-formatter-4spaces.xml) (injected by [cn.yusiwen:maven-build-helper](https://github.com/yusiwen/maven-build-helper))
 - [ImpSort Maven Plugin](https://code.revelc.net/impsort-maven-plugin/)
-- [Tidy Maven Plugin](https://www.mojohaus.org/tidy-maven-plugin/)
+- [SortPom Maven Plugin](https://github.com/Ekryd/sortpom)
 - [whitespace-maven-plugin](https://github.com/yusiwen/whitespace-maven-plugin)
 - [acegi/xml-format-maven-plugin](https://github.com/acegi/xml-format-maven-plugin)
 
@@ -86,28 +97,30 @@ Release and Deploy:
 
 Miscellaneous:
 
-- [Properties Maven Plugin](https://www.mojohaus.org/properties-maven-plugin/)
 - [Animal Sniffer](https://www.mojohaus.org/animal-sniffer/)
 - [jdcasey/directory-maven-plugin](https://github.com/jdcasey/directory-maven-plugin)
 - [Exec Maven Plugin](https://www.mojohaus.org/exec-maven-plugin/)
 - [Apache Maven Dependency Plugin](https://maven.apache.org/plugins/maven-dependency-plugin/)
 - [Flyway Maven Plugin](https://flywaydb.org/documentation/usage/maven/)
-- [Spring Boot Maven Plugin](https://docs.spring.io/spring-boot/docs/current/maven-plugin/reference/htmlsingle/)
 
-## Default Project Dependencies
+## Managed dependencies
 
-- [com.github.spotbugs:spotbugs-annotations](https://mvnrepository.com/artifact/com.github.spotbugs/spotbugs-annotations)
-- [org.gaul:modernizer-maven-annotations](https://mvnrepository.com/artifact/org.gaul/modernizer-maven-annotations)
-- [org.projectlombok:lombok](https://mvnrepository.com/artifact/org.projectlombok/lombok)
+Only the two annotation artifacts are inherited by a project. Everything else is version-managed: declare the dependency in your own POM to use it.
+
+- [com.github.spotbugs:spotbugs-annotations](https://mvnrepository.com/artifact/com.github.spotbugs/spotbugs-annotations): inherited as `provided` and `optional`, for `@SuppressFBWarnings`
+- [org.gaul:modernizer-maven-annotations](https://mvnrepository.com/artifact/org.gaul/modernizer-maven-annotations): inherited as `provided` and `optional`
+- [org.projectlombok:lombok](https://mvnrepository.com/artifact/org.projectlombok/lombok): version only; add the dependency (usually `provided`) if the project uses Lombok
 
 ## Profiles
 
 - `jar`: Default profile, build jar and skip docker image building
 - `docker`: Build jar and docker image
-- `release`: Release project to remote repository
+- `release`: Attach sources and javadoc, sign with GPG and publish to Maven Central
+- `bundle`: Attach a `base-bundle` assembly
 - `compression`: Compress html/css/js files, automatically activated when `.compress` file is found
 - `format`: Format all project files, automatically activated when `.format` file is found
-- `sort`: Tidy pom.xml
+- `git-hook`: Install the git hooks, automatically activated when `.git` exists
+- `license`: Apply `LICENSE_HEADER` to source files, automatically activated when that file is found
 - `jdk8`: Set maven plugins version compatible with JDK8, automatically activated when JDK8 is used
 - `error-prone-common`: Import `error_prone_annotations` dependency, automatically activated when `.error-prone` file is found
 - `jdk8-error-prone`: Set error prone in JDK8 environment, automatically activated when JDK8 is used
