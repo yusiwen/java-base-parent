@@ -777,6 +777,9 @@
                     <version>${git-commit.plugin}</version>
                     <configuration>
                         <failOnNoGitDirectory>false</failOnNoGitDirectory>
+                        <!-- A freshly initialised repository has no HEAD yet; an empty
+                             Git-Revision is better than a broken build. -->
+                        <failOnUnableToExtractRepoInfo>false</failOnUnableToExtractRepoInfo>
                         <!-- Fixes occassional issue in commit id plugin - see
                             https://github.com/ktoso/maven-git-commit-id-plugin/issues/61 -->
                         <gitDescribe>
@@ -799,7 +802,6 @@
                             <manifestEntries>
                                 <Build-Time>${maven.build.timestamp}</Build-Time>
                                 <Copyright>${copyright}</Copyright>
-                                <!--suppress UnresolvedMavenProperty -->
                                 <Git-Revision>${git.commit.id}</Git-Revision>
                                 <Os-Name>${os.name}</Os-Name>
                                 <Os-Arch>${os.arch}</Os-Arch>
@@ -842,7 +844,6 @@
                             <manifestEntries>
                                 <Build-Time>${maven.build.timestamp}</Build-Time>
                                 <Copyright>${copyright}</Copyright>
-                                <!--suppress UnresolvedMavenProperty -->
                                 <Git-Revision>${git.commit.id}</Git-Revision>
                                 <Os-Name>${os.name}</Os-Name>
                                 <Os-Arch>${os.arch}</Os-Arch>
@@ -1107,6 +1108,24 @@
                             <goal>modernizer</goal>
                         </goals>
                         <phase>verify</phase>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Populates ${git.commit.id}, which the jar and war manifest entries use.
+                 No git.properties file: the revision is only needed in the manifest. -->
+            <plugin>
+                <groupId>pl.project13.maven</groupId>
+                <artifactId>git-commit-id-plugin</artifactId>
+                <configuration>
+                    <generateGitPropertiesFile>false</generateGitPropertiesFile>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>git-commit-id</id>
+                        <goals>
+                            <goal>revision</goal>
+                        </goals>
+                        <phase>initialize</phase>
                     </execution>
                 </executions>
             </plugin>
