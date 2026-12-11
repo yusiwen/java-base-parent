@@ -109,7 +109,6 @@ Miscellaneous:
 - `format`: Format all project files, automatically activated when `.format` file is found
 - `sort`: Tidy pom.xml
 - `jdk8`: Set maven plugins version compatible with JDK8, automatically activated when JDK8 is used
-- `jdk9+`: Set JDK9+ compatibility, automatically activated when JDK9+ is used
 - `error-prone-common`: Import `error_prone_annotations` dependency, automatically activated when `.error-prone` file is found
 - `jdk8-error-prone`: Set error prone in JDK8 environment, automatically activated when JDK8 is used
 - `jdk9-error-prone`: Set error prone in JDK9+ environment, automatically activated when JDK9+ is used
